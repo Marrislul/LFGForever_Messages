@@ -1,0 +1,8 @@
+package-as: LFGForever_Messages
+manual-changelog: CHANGELOG.txt
+
+required-dependencies:
+  - lfg-forever
+
+ignore:
+  - Promo

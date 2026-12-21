@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: LFG Forever Messages
+## Notes: Your own Ask to Join and Invite message for each dungeon in LFG Forever. Type /lfgm
+## Author: Marris
+## Version: @project-version@
+## IconTexture: Interface\AddOns\LFGForever_Messages\Media\icon
+## SavedVariablesPerCharacter: LFGForever_MessagesDB
+## Dependencies: LFGForever
+## OptionalDeps: Ace3
+
+embeds.xml
+LFGForever_Messages.lua
