@@ -170,8 +170,8 @@ local function OfferedActivities()
             local info = C_LFGList.GetActivityInfoTable(id)
             if info then
                 local name = info.shortName ~= "" and info.shortName or info.fullName
-                if category == RAIDS then name = name .. " (" .. RAID .. ")" end
-                list[#list + 1] = { id = id, name = name, category = category, level = info.minLevelSuggestion or 0 }
+                local label = category == RAIDS and name .. " (" .. RAID .. ")" or name
+                list[#list + 1] = { id = id, name = label, dungeon = name, category = category, level = info.minLevelSuggestion or 0 }
             end
         end
     end
@@ -184,7 +184,18 @@ local function OfferedActivities()
     return list
 end
 
-local function MessageOption(kind, id, order, name, desc)
+-- About how long the whisper gets once %default% and the dungeon's name are filled in. A group
+-- for several dungeons can still make it longer.
+local function FilledLength(kind, text, dungeon)
+    local normal = LFGForeverCharDB and LFGForeverCharDB[kind] or ""
+    text = text:gsub("%%default%%", function() return normal end)
+    text = text:gsub("%%dungeon%%", function() return dungeon end)
+    text = text:gsub("%%dungeon_en%%", function() return dungeon end)
+    return #text
+end
+
+local function MessageOption(kind, activity, order, name, desc)
+    local id = activity.id
     return {
         type = "input",
         order = order,
@@ -197,8 +208,10 @@ local function MessageOption(kind, id, order, name, desc)
             Messages.db.profile[kind][id] = text ~= "" and text or nil
         end,
         validate = function(_, text)
-            if #strtrim(text) > MAX_BYTES then
-                return "That is too long, a chat message can only have " .. MAX_BYTES .. " characters."
+            local length = FilledLength(kind, strtrim(text), activity.dungeon)
+            if length > MAX_BYTES then
+                return "That is too long. With everything filled in it has about " .. length
+                    .. " characters, a chat message can only have " .. MAX_BYTES .. "."
             end
             return true
         end,
@@ -218,9 +231,9 @@ local function DungeonOptions(activity, order)
         order = order,
         name = hasOwn and "|cff40ff40" .. activity.name .. "|r" or activity.name,
         args = {
-            ask = MessageOption(ASK, activity.id, 1, "Ask to Join", "Sent to the group leader when you click Ask to Join."),
+            ask = MessageOption(ASK, activity, 1, "Ask to Join", "Sent to the group leader when you click Ask to Join."),
             askNormal = NormalMessage(ASK, 2),
-            invite = MessageOption(INVITE, activity.id, 3, "Invite", "Sent to the player you invite with the + button."),
+            invite = MessageOption(INVITE, activity, 3, "Invite", "Sent to the player you invite with the + button."),
             inviteNormal = NormalMessage(INVITE, 4),
             help = {
                 type = "description",
